@@ -1,0 +1,22 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>$(DotKtXRuntimeAnnotationName)</AssemblyName>
+    <PackageId>$(DotKtXRuntimeAnnotationName)</PackageId>
+    <IsPackable>true</IsPackable>
+    <Version>$(DotKtXComposeVersion)+cmp-1.11.1</Version>
+    <Authors>yutaka,The Android Open Source Project,JetBrains</Authors>
+    <Description>CLR port of androidx.compose.runtime:runtime-annotation (compose-multiplatform-core 1.11.1) for DotKt.</Description>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <DotKtKotcOptions>-Xexpect-actual-classes -opt-in=kotlin.contracts.ExperimentalContracts -opt-in=kotlin.ExperimentalMultiplatform</DotKtKotcOptions>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <DotKtCommon Include="commonMain/kotlin/**/*.kt" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="../../LICENSE.txt" Pack="true" PackagePath="/" />
+    <None Include="../../THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>

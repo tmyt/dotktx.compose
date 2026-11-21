@@ -1,0 +1,22 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <IsPackable>false</IsPackable>
+    <!-- Keep generated files outside source sets and isolate each project's intermediates. -->
+    <BaseOutputPath>$(MSBuildThisFileDirectory)artifacts/bin/$(MSBuildProjectName)/</BaseOutputPath>
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)artifacts/obj/$(MSBuildProjectName)/</BaseIntermediateOutputPath>
+    <PackageOutputPath>$(MSBuildThisFileDirectory)artifacts/packages/</PackageOutputPath>
+
+    <!-- Assembly/package names: "DotKtX." + the PascalCase Kotlin root package (decided 2026-11-19).
+         DotKtX.* = libraries released outside the DotKt SDK on their own cadence; DotKt.* is reserved for the SDK. -->
+    <DotKtXAnnotationName>DotKtX.AndroidX.Annotation</DotKtXAnnotationName>
+    <DotKtXCollectionName>DotKtX.AndroidX.Collection</DotKtXCollectionName>
+    <DotKtXRuntimeAnnotationName>DotKtX.AndroidX.Compose.Runtime.Annotation</DotKtXRuntimeAnnotationName>
+    <DotKtXRuntimeName>DotKtX.AndroidX.Compose.Runtime</DotKtXRuntimeName>
+
+    <DotKtXComposeVersion>0.1.0</DotKtXComposeVersion>
+    <DotKtXAtomicFUVersion>0.9.11</DotKtXAtomicFUVersion>
+    <DotKtXCoroutinesVersion>0.9.11</DotKtXCoroutinesVersion>
+  </PropertyGroup>
+</Project>

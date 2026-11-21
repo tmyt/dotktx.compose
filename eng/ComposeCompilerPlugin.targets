@@ -1,0 +1,28 @@
+<Project>
+  <!-- The Compose compiler is the upstream Kotlin JVM plugin JAR, executed inside kotc.
+       It must match the Kotlin compiler embedded in DotKt.Toolchain ($(DotKtKotlinVersion)). -->
+  <PropertyGroup>
+    <ComposeCompilerPluginVersion>2.4.21</ComposeCompilerPluginVersion>
+    <ComposeCompilerPluginSha256>634F5C17BED5854548208F2901071F2EAD5993FFAD25B34FEA1668EE9E314B53</ComposeCompilerPluginSha256>
+    <ComposeCompilerPluginFileName>kotlin-compose-compiler-plugin-embeddable-$(ComposeCompilerPluginVersion).jar</ComposeCompilerPluginFileName>
+    <ComposeCompilerPluginUrl>https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-compose-compiler-plugin-embeddable/$(ComposeCompilerPluginVersion)/$(ComposeCompilerPluginFileName)</ComposeCompilerPluginUrl>
+    <ComposeCompilerPluginDir>$(MSBuildThisFileDirectory)../artifacts/compiler-plugin/</ComposeCompilerPluginDir>
+    <ComposeCompilerPluginPath>$([System.IO.Path]::GetFullPath('$(ComposeCompilerPluginDir)$(ComposeCompilerPluginFileName)'))</ComposeCompilerPluginPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <DotKtCompilerPlugin Include="$(ComposeCompilerPluginPath)" />
+  </ItemGroup>
+
+  <!-- Fetch before kotc arguments are written (they hash the JAR). -->
+  <Target Name="FetchComposeCompilerPlugin" BeforeTargets="DotKtComputeCompileOptions;GenerateNuspec"
+          Condition="!Exists('$(ComposeCompilerPluginPath)')">
+    <DownloadFile SourceUrl="$(ComposeCompilerPluginUrl)" DestinationFolder="$(ComposeCompilerPluginDir)" Retries="2" />
+    <GetFileHash Files="$(ComposeCompilerPluginPath)" Algorithm="SHA256">
+      <Output TaskParameter="Hash" PropertyName="_ComposeCompilerPluginActualSha256" />
+    </GetFileHash>
+    <Delete Files="$(ComposeCompilerPluginPath)" Condition="'$(_ComposeCompilerPluginActualSha256)' != '$(ComposeCompilerPluginSha256)'" />
+    <Error Condition="'$(_ComposeCompilerPluginActualSha256)' != '$(ComposeCompilerPluginSha256)'"
+           Text="SHA-256 mismatch for $(ComposeCompilerPluginUrl): $(_ComposeCompilerPluginActualSha256)" />
+  </Target>
+</Project>
