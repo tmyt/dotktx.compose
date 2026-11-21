@@ -1,0 +1,12 @@
+<Project Sdk="DotKt.Sdk">
+  <!-- Runs the compose-smoke program against the packed runtime. The Compose compiler plugin must come
+       from the packages (DotKtX.AndroidX.Compose.Compiler through the runtime's dependency), so this
+       project neither imports eng/ComposeCompilerPlugin.targets nor references the source projects. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <KotlinCompile Include="../compose-smoke/Main.kt" />
+    <PackageReference Include="DotKtX.AndroidX.Compose.Runtime" Version="[$(DotKtXComposeVersion)]" />
+  </ItemGroup>
+</Project>

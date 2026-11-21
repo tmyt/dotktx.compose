@@ -10,7 +10,7 @@ Assembly and package names are `DotKtX.` followed by the Kotlin root package in 
 as Xamarin does for the same libraries (`Xamarin.AndroidX.Collection`). Like `kotlinx` and
 `androidx`, the X marks libraries released outside the platform on their own cadence: `DotKt.*`
 is reserved for the SDK, while these follow upstream and Kotlin language-version updates. The names
-are set in `Directory.Build.props` (`DotKtX*Name`). The packages are not published yet.
+are set in `Directory.Build.props` (`DotKtX*Name`).
 
 | Directory | Upstream module | Assembly / package |
 |---|---|---|
@@ -18,12 +18,17 @@ are set in `Directory.Build.props` (`DotKtX*Name`). The packages are not publish
 | `src/Collection` | `collection/collection` | `DotKtX.AndroidX.Collection` |
 | `src/RuntimeAnnotation` | `compose/runtime/runtime-annotation` | `DotKtX.AndroidX.Compose.Runtime.Annotation` |
 | `src/Runtime` | `compose/runtime/runtime` | `DotKtX.AndroidX.Compose.Runtime` |
+| `src/Compiler` | Kotlin Compose compiler plugin | `DotKtX.AndroidX.Compose.Compiler` |
 
-Planned packaging: the Compose compiler plugin as its own package (`DotKtX.AndroidX.Compose.Compiler`,
-versioned with the Kotlin compiler embedded in DotKt.Toolchain, checked against `$(DotKtKotlinVersion)`),
-referenced by the runtime package through `buildTransitive`.
+`DotKtX.AndroidX.Compose.Compiler` ships the unmodified plugin JAR with `buildTransitive` targets that
+register it with kotc. It is versioned with the plugin, which must match the Kotlin compiler embedded
+in DotKt.Toolchain; the targets fail the build when `$(DotKtKotlinVersion)` differs. A change to the
+package alone, such as its targets, takes a fourth version component (`2.4.21.1`). The runtime
+package depends on it, so referencing `DotKtX.AndroidX.Compose.Runtime` is enough to compile
+`@Composable` code.
 
-Dependencies: `DotKtX.Coroutines` and `DotKtX.AtomicFU` **0.9.11**.
+Every package depends on the exact `DotKt.Stdlib`, `DotKtX.Coroutines` and `DotKtX.AtomicFU`
+(**0.9.11**) versions it was built with (DotKt 0.9.x has no stable ABI).
 
 ## Status (2026-11-22, DotKt SDK 0.9.31)
 
@@ -57,7 +62,8 @@ The remaining copied `*.native.kt` files (synchronization via AtomicFU, frame cl
 ## Compiler plugin
 
 `eng/ComposeCompilerPlugin.targets` downloads the Compose plugin (SHA-256 pinned) into
-`artifacts/compiler-plugin/` and registers it with `DotKtCompilerPlugin`.
+`artifacts/compiler-plugin/` and registers it with `DotKtCompilerPlugin` for the builds in this
+repository and in `../dotktx.compose.ui`. `src/Compiler` packs the same JAR.
 
 Third-party components (ported sources, the vendored kotlinx.collections.immutable, the Compose
 compiler JAR) are listed in `THIRD-PARTY-NOTICES.md`, packed into every package with `LICENSE.txt`.
@@ -76,6 +82,8 @@ for the first build.
 bash scripts/build.sh                 # the four libraries
 bash scripts/verify.sh --build-only   # + single-assembly compose-smoke
 bash scripts/verify.sh                # + run
+bash scripts/pack.sh                  # rebuild and pack all five packages into artifacts/packages
+bash scripts/verify-packages.sh       # compose-smoke against the packages, from a fresh package cache
 ```
 
 A full runtime build takes 2–3 minutes. `upstream/` is a sparse reference clone and is not needed to

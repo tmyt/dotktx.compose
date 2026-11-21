@@ -1,0 +1,22 @@
+root
+  column
+    text count=0
+    text a
+    text b
+compositions=1
+root
+  column
+    text count=2
+    text positive (remembered)
+    text a
+    text b
+root
+  column
+    text count=2
+    text positive (remembered)
+    text b
+    text c
+    text a
+compositions=2
+disposed children=0
+OK

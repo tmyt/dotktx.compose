@@ -22,6 +22,8 @@
     <ProjectReference Include="../Annotation/Annotation.ktproj" />
     <ProjectReference Include="../RuntimeAnnotation/RuntimeAnnotation.ktproj" />
     <ProjectReference Include="../Collection/Collection.ktproj" />
+    <!-- Becomes a package dependency, so consumers of the runtime compile @Composable code with the plugin. -->
+    <ProjectReference Include="../Compiler/Compiler.proj" />
     <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
     <PackageReference Include="DotKtX.AtomicFU" Version="$(DotKtXAtomicFUVersion)" />
     <None Include="../../LICENSE.txt" Pack="true" PackagePath="/" />

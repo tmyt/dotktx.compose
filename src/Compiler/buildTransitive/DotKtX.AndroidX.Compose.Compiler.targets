@@ -1,0 +1,19 @@
+<Project>
+  <!-- Registers the Compose compiler plugin shipped in this package with kotc. -->
+  <PropertyGroup>
+    <_DotKtXComposeCompilerDir>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../tools/'))</_DotKtXComposeCompilerDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <_DotKtXComposeCompilerPlugin Include="$(_DotKtXComposeCompilerDir)kotlin-compose-compiler-plugin-embeddable-*.jar" />
+    <DotKtCompilerPlugin Include="@(_DotKtXComposeCompilerPlugin)" />
+  </ItemGroup>
+
+  <!-- The plugin works only with the Kotlin compiler version it was built for. -->
+  <Target Name="DotKtXCheckComposeCompilerVersion" BeforeTargets="DotKtComputeCompileOptions">
+    <PropertyGroup>
+      <_DotKtXComposeCompilerVersion>@(_DotKtXComposeCompilerPlugin->'%(Filename)'->Replace('kotlin-compose-compiler-plugin-embeddable-', ''))</_DotKtXComposeCompilerVersion>
+    </PropertyGroup>
+    <Error Condition="'$(DotKtKotlinVersion)' != '' and '$(_DotKtXComposeCompilerVersion)' != '$(DotKtKotlinVersion)'"
+           Text="The Compose compiler plugin $(_DotKtXComposeCompilerVersion) in DotKtX.AndroidX.Compose.Compiler needs Kotlin $(_DotKtXComposeCompilerVersion), but this DotKt SDK embeds Kotlin $(DotKtKotlinVersion). Use the DotKtX.AndroidX.Compose packages built for this SDK." />
+  </Target>
+</Project>

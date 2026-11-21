@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.Build.NoTargets">
+  <!-- Packs the Kotlin Compose compiler plugin (an upstream JVM JAR that kotc runs) with targets that
+       register it for every project that references the Compose runtime. The package has no assembly. -->
+  <Import Project="../../eng/ComposeCompilerPlugin.targets" />
+  <PropertyGroup>
+    <PackageId>DotKtX.AndroidX.Compose.Compiler</PackageId>
+    <IsPackable>true</IsPackable>
+    <!-- Versioned with the plugin, which must match the Kotlin compiler embedded in DotKt.Toolchain.
+         A change to the package alone (its targets) takes a fourth component: 2.4.21.1. -->
+    <Version>$(ComposeCompilerPluginVersion)</Version>
+    <Authors>yutaka,JetBrains</Authors>
+    <Description>The Kotlin Compose compiler plugin $(ComposeCompilerPluginVersion) for DotKt, registered for kotc through buildTransitive.</Description>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="$(ComposeCompilerPluginPath)" Pack="true" PackagePath="tools/" Visible="false" />
+    <None Include="buildTransitive/DotKtX.AndroidX.Compose.Compiler.targets" Pack="true" PackagePath="buildTransitive/" />
+    <None Include="../../LICENSE.txt" Pack="true" PackagePath="/" />
+    <None Include="../../THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+  <!-- The JAR is downloaded on first use; the package needs it whether or not the project was built. -->
+  <Target Name="FetchComposeCompilerPluginForPack" BeforeTargets="_GetPackageFiles" DependsOnTargets="FetchComposeCompilerPlugin" />
+</Project>
