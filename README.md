@@ -2,7 +2,7 @@
 
 A CLR port of the Compose runtime for DotKt, aiming to make DotKtX.UI a true Compose-based UI library.
 Sources come from `JetBrains/compose-multiplatform-core` tag **v1.11.1** (`73ac8497`), built with
-`DotKt.Sdk.Mpp` **0.9.31**. The stock Kotlin Compose compiler plugin
+`DotKt.Sdk.Mpp` **0.9.32**. The stock Kotlin Compose compiler plugin
 (`kotlin-compose-compiler-plugin-embeddable` **2.4.21**, matching DotKt.Toolchain's embedded compiler)
 runs inside kotc through `DotKtCompilerPlugin`.
 
@@ -28,9 +28,9 @@ package depends on it, so referencing `DotKtX.AndroidX.Compose.Runtime` is enoug
 `@Composable` code.
 
 Every package depends on the exact `DotKt.Stdlib`, `DotKtX.Coroutines` and `DotKtX.AtomicFU`
-(**0.9.11**) versions it was built with (DotKt 0.9.x has no stable ABI).
+(**0.9.12**) versions it was built with (DotKt 0.9.x has no stable ABI).
 
-## Status (2026-11-22, DotKt SDK 0.9.31)
+## Status (2026-11-24, DotKt SDK 0.9.32)
 
 | Step | State |
 |---|---|
