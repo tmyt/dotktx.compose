@@ -16,7 +16,7 @@
     <DotKtXRuntimeName>DotKtX.AndroidX.Compose.Runtime</DotKtXRuntimeName>
 
     <DotKtXComposeVersion>0.1.2</DotKtXComposeVersion>
-    <DotKtXAtomicFUVersion>[0.9.14]</DotKtXAtomicFUVersion>
-    <DotKtXCoroutinesVersion>[0.9.14]</DotKtXCoroutinesVersion>
+    <DotKtXAtomicFUVersion>[0.9.16]</DotKtXAtomicFUVersion>
+    <DotKtXCoroutinesVersion>[0.9.15]</DotKtXCoroutinesVersion>
   </PropertyGroup>
 </Project>
