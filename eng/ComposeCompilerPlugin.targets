@@ -2,8 +2,8 @@
   <!-- The Compose compiler is the upstream Kotlin JVM plugin JAR, executed inside kotc.
        It must match the Kotlin compiler embedded in DotKt.Toolchain ($(DotKtKotlinVersion)). -->
   <PropertyGroup>
-    <ComposeCompilerPluginVersion>2.4.21</ComposeCompilerPluginVersion>
-    <ComposeCompilerPluginSha256>634F5C17BED5854548208F2901071F2EAD5993FFAD25B34FEA1668EE9E314B53</ComposeCompilerPluginSha256>
+    <ComposeCompilerPluginVersion>2.5.0</ComposeCompilerPluginVersion>
+    <ComposeCompilerPluginSha256>D9D75B3BEB706A2B4C2E896E8669D2E30F7229C920C133B7A8FF558DAB181129</ComposeCompilerPluginSha256>
     <ComposeCompilerPluginFileName>kotlin-compose-compiler-plugin-embeddable-$(ComposeCompilerPluginVersion).jar</ComposeCompilerPluginFileName>
     <ComposeCompilerPluginUrl>https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-compose-compiler-plugin-embeddable/$(ComposeCompilerPluginVersion)/$(ComposeCompilerPluginFileName)</ComposeCompilerPluginUrl>
     <ComposeCompilerPluginDir>$(MSBuildThisFileDirectory)../artifacts/compiler-plugin/</ComposeCompilerPluginDir>

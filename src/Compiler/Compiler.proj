@@ -6,7 +6,7 @@
     <PackageId>DotKtX.AndroidX.Compose.Compiler</PackageId>
     <IsPackable>true</IsPackable>
     <!-- Versioned with the plugin, which must match the Kotlin compiler embedded in DotKt.Toolchain.
-         A change to the package alone (its targets) takes a fourth component: 2.4.21.1. -->
+         A change to the package alone (its targets) takes a fourth component: 2.5.0.1. -->
     <Version>$(ComposeCompilerPluginVersion)</Version>
     <Authors>yutaka,JetBrains</Authors>
     <Description>The Kotlin Compose compiler plugin $(ComposeCompilerPluginVersion) for DotKt, registered for kotc through buildTransitive.</Description>

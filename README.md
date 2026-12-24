@@ -2,8 +2,8 @@
 
 A CLR port of the Compose runtime for DotKt, aiming to make DotKtX.UI a true Compose-based UI library.
 Sources come from `JetBrains/compose-multiplatform-core` tag **v1.11.1** (`73ac8497`), built with
-`DotKt.Sdk.Mpp` **0.9.42-beta4**. The stock Kotlin Compose compiler plugin
-(`kotlin-compose-compiler-plugin-embeddable` **2.4.21**, matching DotKt.Toolchain's embedded compiler)
+`DotKt.Sdk.Mpp` **0.9.42-rc1**. The stock Kotlin Compose compiler plugin
+(`kotlin-compose-compiler-plugin-embeddable` **2.5.0**, matching DotKt.Toolchain's embedded compiler)
 runs inside kotc through `DotKtCompilerPlugin`.
 
 Assembly and package names are `DotKtX.` followed by the Kotlin root package in PascalCase,
@@ -23,14 +23,14 @@ are set in `Directory.Build.props` (`DotKtX*Name`).
 `DotKtX.AndroidX.Compose.Compiler` ships the unmodified plugin JAR with `buildTransitive` targets that
 register it with kotc. It is versioned with the plugin, which must match the Kotlin compiler embedded
 in DotKt.Toolchain; the targets fail the build when `$(DotKtKotlinVersion)` differs. A change to the
-package alone, such as its targets, takes a fourth version component (`2.4.21.1`). The runtime
+package alone, such as its targets, takes a fourth version component (`2.5.0.1`). The runtime
 package depends on it, so referencing `DotKtX.AndroidX.Compose.Runtime` is enough to compile
 `@Composable` code.
 
 Every package depends on the exact `DotKt.Stdlib`, `DotKtX.Coroutines` and `DotKtX.AtomicFU`
 (**0.9.14**) versions it was built with (DotKt 0.9.x has no stable ABI).
 
-## Status (2026-12-24, DotKt SDK 0.9.42-beta4)
+## Status (2026-12-24, DotKt SDK 0.9.42-rc1)
 
 | Step | State |
 |---|---|
