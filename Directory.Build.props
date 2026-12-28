@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net8.0</TargetFramework>
     <Nullable>disable</Nullable>
     <IsPackable>false</IsPackable>
     <!-- Keep generated files outside source sets and isolate each project's intermediates. -->
@@ -15,8 +15,8 @@
     <DotKtXRuntimeAnnotationName>DotKtX.AndroidX.Compose.Runtime.Annotation</DotKtXRuntimeAnnotationName>
     <DotKtXRuntimeName>DotKtX.AndroidX.Compose.Runtime</DotKtXRuntimeName>
 
-    <DotKtXComposeVersion>0.1.8</DotKtXComposeVersion>
-    <DotKtXAtomicFUVersion>[0.9.23]</DotKtXAtomicFUVersion>
-    <DotKtXCoroutinesVersion>[0.9.21]</DotKtXCoroutinesVersion>
+    <DotKtXComposeVersion>0.1.9-rc2</DotKtXComposeVersion>
+    <DotKtXAtomicFUVersion>[0.9.24-rc2]</DotKtXAtomicFUVersion>
+    <DotKtXCoroutinesVersion>[0.9.22-rc2]</DotKtXCoroutinesVersion>
   </PropertyGroup>
 </Project>

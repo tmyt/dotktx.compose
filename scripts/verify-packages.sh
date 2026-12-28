@@ -23,7 +23,9 @@ log="$REPO/artifacts/verification/package-smoke.build.log"
 if ! dotnet build "$project" --configuration Release --nologo -t:Rebuild >"$log" 2>&1; then
   grep -E "error|warning NU" "$log" | sort -u | head -40; echo "FAILED (full log: $log)"; exit 1
 fi
-actual="$REPO/artifacts/verification/package-smoke.actual.txt"
-dotnet run --project "$project" --configuration Release --no-build --no-restore >"$actual" 2>&1 || { tail -n 20 "$actual"; exit 1; }
-diff -u "$REPO/tests/compose-smoke/expected.txt" "$actual"
-echo "PASS package-smoke"
+for framework in net8.0 net10.0; do
+  actual="$REPO/artifacts/verification/package-smoke-$framework.actual.txt"
+  dotnet run --project "$project" --configuration Release --framework $framework --no-build --no-restore -p:UseAppHost=false >"$actual" 2>&1 || { tail -n 20 "$actual"; exit 1; }
+  diff -u "$REPO/tests/compose-smoke/expected.txt" "$actual"
+  echo "PASS package-smoke $framework"
+done

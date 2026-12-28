@@ -17,7 +17,7 @@ fi
 echo "BUILT compose-smoke"
 $BUILD_ONLY && exit 0
 actual="$REPO/artifacts/verification/compose-smoke.actual.txt"
-dotnet run --project "$project" --configuration Release --no-build --no-restore >"$actual" 2>&1 || { tail -n 20 "$actual"; exit 1; }
+dotnet run --project "$project" --configuration Release --no-build --no-restore -p:UseAppHost=false >"$actual" 2>&1 || { tail -n 20 "$actual"; exit 1; }
 if [ -f "$REPO/tests/compose-smoke/expected.txt" ]; then diff -u "$REPO/tests/compose-smoke/expected.txt" "$actual"; fi
 cat "$actual"
 echo "PASS compose-smoke"

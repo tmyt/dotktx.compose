@@ -4,6 +4,10 @@
        project neither imports eng/ComposeCompilerPlugin.targets nor references the source projects. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
+    <!-- The application's target framework selects the DotKt.Stdlib build: one serves .NET 8 and 9,
+         another .NET 10 and later. The packages have to work with both. -->
+    <TargetFramework></TargetFramework>
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
   </PropertyGroup>
   <ItemGroup>
     <KotlinCompile Include="../compose-smoke/Main.kt" />

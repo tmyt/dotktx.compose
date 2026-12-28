@@ -2,7 +2,7 @@
 
 A CLR port of the Compose runtime for DotKt, aiming to make DotKtX.UI a true Compose-based UI library.
 Sources come from `JetBrains/compose-multiplatform-core` tag **v1.11.1** (`73ac8497`), built with
-`DotKt.Sdk.Mpp` **0.9.43**. The stock Kotlin Compose compiler plugin
+`DotKt.Sdk.Mpp` **0.9.44-rc2**. The stock Kotlin Compose compiler plugin
 (`kotlin-compose-compiler-plugin-embeddable` **2.5.0**, matching DotKt.Toolchain's embedded compiler)
 runs inside kotc through `DotKtCompilerPlugin`.
 
@@ -27,10 +27,11 @@ package alone, such as its targets, takes a fourth version component (`2.5.0.1`)
 package depends on it, so referencing `DotKtX.AndroidX.Compose.Runtime` is enough to compile
 `@Composable` code.
 
-Every package depends on the exact `DotKt.Stdlib`, `DotKtX.Coroutines` and `DotKtX.AtomicFU`
-(**0.9.14**) versions it was built with (DotKt 0.9.x has no stable ABI).
+The libraries target `net8.0` and run on .NET 8 or newer. Every package depends on the exact
+`DotKt.Stdlib`, `DotKtX.Coroutines` and `DotKtX.AtomicFU` versions it was built with (DotKt 0.9.x has
+no stable ABI).
 
-## Status (2026-12-27, DotKt SDK 0.9.43)
+## Status (2026-12-28, DotKt SDK 0.9.44-rc2)
 
 | Step | State |
 |---|---|
@@ -76,14 +77,14 @@ Update it whenever a component, its version, or its bundling changes.
 ## Build and verify
 
 Requires .NET SDK 10 or 11, Java 21+ on `PATH`, and network access to Maven Central
-for the first build.
+for the first build. Running the tests also requires the .NET 8 runtime.
 
 ```bash
 bash scripts/build.sh                 # the four libraries
 bash scripts/verify.sh --build-only   # + single-assembly compose-smoke
 bash scripts/verify.sh                # + run
 bash scripts/pack.sh                  # rebuild and pack all five packages into artifacts/packages
-bash scripts/verify-packages.sh       # compose-smoke against the packages, from a fresh package cache
+bash scripts/verify-packages.sh       # compose-smoke against the packages, from a fresh package cache, on .NET 8 and .NET 10
 ```
 
 A full runtime build takes 2–3 minutes. `upstream/` is a sparse reference clone and is not needed to
