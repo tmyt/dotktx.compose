@@ -37,7 +37,7 @@ Add the runtime from NuGet.org to a DotKt SDK **0.9.44** project:
 
 ```xml
 <ItemGroup>
-  <PackageReference Include="DotKtX.AndroidX.Compose.Runtime" Version="0.1.9" />
+  <PackageReference Include="DotKtX.AndroidX.Compose.Runtime" Version="[0.1.9]" />
 </ItemGroup>
 ```
 
