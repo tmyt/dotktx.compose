@@ -2,11 +2,16 @@
   <!-- Compose reads these files while building its stability rules. Keep both
        the ordinary Kotlin compile and its exported input plan aware of them. -->
   <Target Name="DotKtXCollectComposeCompilerInputs" BeforeTargets="DotKtComputeCompileOptions">
+    <PropertyGroup>
+      <_DotKtXComposeStabilityOptionId>androidx.compose.compiler.plugins.kotlin:stabilityConfigurationPath</_DotKtXComposeStabilityOptionId>
+    </PropertyGroup>
     <ItemGroup>
-      <_DotKtXComposeStabilityOption Include="@(DotKtCompilerPluginOption)"
-          Condition="'%(DotKtCompilerPluginOption.Identity)' == 'androidx.compose.compiler.plugins.kotlin:stabilityConfigurationPath'" />
-      <CustomAdditionalCompileInputs Include="%(_DotKtXComposeStabilityOption.Value)"
-          Condition="'%(_DotKtXComposeStabilityOption.Value)' != ''" />
+      <!-- MSBuild metadata comparisons ignore case; String.Replace marks only
+           the exact compiler option ID in this private copy of the items. -->
+      <_DotKtXComposeStabilityOption Include="@(DotKtCompilerPluginOption->WithMetadataValue('Identity', '$(_DotKtXComposeStabilityOptionId)')->Replace('$(_DotKtXComposeStabilityOptionId)', 'stability'))" />
+      <!-- Transform each value into one file item without re-splitting paths
+           on semicolons or batching case-only siblings together. -->
+      <CustomAdditionalCompileInputs Include="@(_DotKtXComposeStabilityOption->WithMetadataValue('Identity', 'stability')->WithoutMetadataValue('Value', '')->'%(Value)')" />
     </ItemGroup>
   </Target>
 </Project>
