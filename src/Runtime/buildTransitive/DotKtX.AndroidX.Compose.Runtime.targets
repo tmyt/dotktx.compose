@@ -5,16 +5,16 @@
 
   <!-- The opt-in also applies to ordinary builds and does not require the startup hook. -->
   <Target Name="DotKtXMaterializeComposeKeyedRegion" BeforeTargets="DotKtComputeCompileOptions"
-          Condition="'$(DotKtComposeKeyedRegions)' == 'true'">
-    <PropertyGroup>
-      <DotKtComposeKeyedRegionSource>$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'dotkt-compose', 'KeyedEditRegion.kt'))</DotKtComposeKeyedRegionSource>
-    </PropertyGroup>
+          Condition="'$(DotKtComposeKeyedRegions)' == 'true' and ('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe')">
     <Copy SourceFiles="$(_DotKtXComposeHotReloadDirectory)KeyedEditRegion.kt.in"
-          DestinationFiles="$(DotKtComposeKeyedRegionSource)" SkipUnchangedFiles="true" />
+          DestinationFiles="$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'dotkt-compose', 'KeyedEditRegion.kt'))"
+          SkipUnchangedFiles="true">
+      <Output TaskParameter="CopiedFiles" ItemName="_DotKtXComposeKeyedSource" />
+    </Copy>
     <ItemGroup>
-      <KotlinCompile Include="$(DotKtComposeKeyedRegionSource)" />
+      <KotlinCompile Include="@(_DotKtXComposeKeyedSource)" />
       <DotKtCompilationPlanInput Include="$(MSBuildThisFileFullPath);$(_DotKtXComposeHotReloadDirectory)KeyedEditRegion.kt.in" />
-      <FileWrites Include="$(DotKtComposeKeyedRegionSource)" />
+      <FileWrites Include="@(_DotKtXComposeKeyedSource)" />
     </ItemGroup>
   </Target>
 
@@ -23,17 +23,18 @@
     <PropertyGroup>
       <_DotKtXComposeHotReloadCompilerPlugin Condition="'@(_DotKtXComposeCompilerPlugin->Count())' == '1'">@(_DotKtXComposeCompilerPlugin->'%(FullPath)')</_DotKtXComposeHotReloadCompilerPlugin>
       <_DotKtXComposeHotReloadUnsupported Condition="'$(_DotKtXComposeHotReloadCompilerPlugin)' == ''">Compose Hot Reload requires exactly one compiler plugin JAR registered by the DotKtX.AndroidX.Compose.Compiler package.</_DotKtXComposeHotReloadUnsupported>
-      <_DotKtXComposeHotReloadOrderedSource Condition="'$(DotKtComposeKeyedRegionSource)' != ''">$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(DotKtComposeKeyedRegionSource)'))</_DotKtXComposeHotReloadOrderedSource>
+      <_DotKtXComposeHotReloadOrderedSource>@(_DotKtXComposeKeyedSource->'%(FullPath)')</_DotKtXComposeHotReloadOrderedSource>
     </PropertyGroup>
     <GetFileHash Files="$(_DotKtXComposeHotReloadDirectory)KeyedEditRegion.kt.in"
                  Condition="'$(_DotKtXComposeHotReloadOrderedSource)' != ''">
       <Output TaskParameter="Hash" PropertyName="_DotKtXComposeRegionExpectedHash" />
     </GetFileHash>
-    <GetFileHash Files="$(_DotKtXComposeHotReloadOrderedSource)" Condition="'$(_DotKtXComposeHotReloadOrderedSource)' != ''">
+    <GetFileHash Files="$(_DotKtXComposeHotReloadOrderedSource)" Condition="Exists('$(_DotKtXComposeHotReloadOrderedSource)')">
       <Output TaskParameter="Hash" PropertyName="_DotKtXComposeRegionSelectedHash" />
     </GetFileHash>
-    <Error Condition="'$(_DotKtXComposeHotReloadOrderedSource)' != '' and '$(_DotKtXComposeRegionSelectedHash)' != '$(_DotKtXComposeRegionExpectedHash)'"
-           Text="The selected keyed region source must match the Compose Hot Reload adapter's Kotlin contract." />
+    <PropertyGroup Condition="'$(_DotKtXComposeHotReloadOrderedSource)' != '' and '$(_DotKtXComposeRegionSelectedHash)' != '$(_DotKtXComposeRegionExpectedHash)'">
+      <_DotKtXComposeHotReloadUnsupported>The generated keyed region source must match the Compose Hot Reload adapter's Kotlin contract.</_DotKtXComposeHotReloadUnsupported>
+    </PropertyGroup>
     <ItemGroup>
       <DotKtHotReloadAdapter Include="$(_DotKtXComposeHotReloadDirectory)DotKtX.Compose.HotReload.dll">
         <CompilerPlugin>$(_DotKtXComposeHotReloadCompilerPlugin)</CompilerPlugin>

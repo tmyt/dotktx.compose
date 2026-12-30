@@ -54,7 +54,17 @@ it can read `DotKt.Watch.Compose.Attach` from `AppContext` as a
 with its UI-thread enqueue callback, and dispose the returned registration
 at shutdown. A missing callback means the host should run normally. Look
 for `watch: Compose recomposer registered.` during a development launch.
+Registration uses the single Compose tooling observer slot. Do not attach
+another composition observer on the same compositions during a session:
+the last observer replaces the previous one.
+Register only once per Recomposer. The dispatcher must enqueue work for a
+later UI turn, never run it inline, and throw if it cannot queue the work.
 The adapter requests recomposition; it does not create windows or run the UI loop.
+
+Most layouts need no special API. For explicit stable child keys, set
+`<DotKtComposeKeyedRegions>true</DotKtComposeKeyedRegions>` in the executable
+project. It includes the `dotkt.compose.KeyedEditRegion` and `KeyedChild`
+helpers in all configurations of that app, not in referenced libraries.
 
 The package builds the hook against its own Runtime at pack time. Its
 `buildTransitive` target selects the matching compiler plugin, configures

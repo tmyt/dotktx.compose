@@ -40,6 +40,20 @@ log="$REPO/artifacts/verification/package-smoke.build.log"
 if ! dotnet build "$project" --configuration Release --nologo -t:Rebuild >"$log" 2>&1; then
   grep -E "error|warning NU" "$log" | sort -u | head -40; echo "FAILED (full log: $log)"; exit 1
 fi
+# Exercise the restored provider directly, including when the bootstrap SDK
+# predates automatic collection. Live edits are covered by DotKt's paired probe.
+cp "$project" "$CACHE/caller.kt"
+dotnet msbuild "$project" -nologo -v:q -p:TargetFramework=net10.0 -p:DotKtComposeKeyedRegions=true \
+  "-p:DotKtComposeKeyedRegionSource=$CACHE/caller.kt" \
+  '-t:DotKtXMaterializeComposeKeyedRegion;DotKtXRegisterComposeHotReloadAdapter' \
+  -getItem:DotKtHotReloadAdapter,DotKtCompilerPlugin,KotlinCompile,DotKtHotReloadPluginOption > "$CACHE/adapter.json"
+cmp "$project" "$CACHE/caller.kt"
+jq -e '.Items | .DotKtHotReloadAdapter as [$hook] |
+  (.DotKtHotReloadAdapter | length) == 1 and ($hook.UnsupportedReason // "") == "" and
+  .DotKtCompilerPlugin[0].FullPath == $hook.CompilerPlugin and $hook.DebuggerNotifications == "true" and
+  any(.KotlinCompile[]; .FullPath == $hook.OrderedEditSource) and
+  any(.DotKtHotReloadPluginOption[]; .Value == "-OptimizeNonSkippingGroups")' "$CACHE/adapter.json" >/dev/null
+test -f "$(jq -er '.Items.DotKtHotReloadAdapter[0].FullPath' "$CACHE/adapter.json")"
 for framework in net8.0 net10.0; do
   actual="$REPO/artifacts/verification/package-smoke-$framework.actual.txt"
   dotnet run --project "$project" --configuration Release --framework $framework --no-build --no-restore -p:UseAppHost=false >"$actual" 2>&1 || { tail -n 20 "$actual"; exit 1; }
