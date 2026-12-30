@@ -16,6 +16,7 @@
   </PropertyGroup>
   <ItemGroup>
     <None Include="$(ComposeCompilerPluginPath)" Pack="true" PackagePath="tools/" Visible="false" />
+    <None Include="../../eng/ComposeCompilerInputs.targets" Pack="true" PackagePath="tools/" />
     <None Include="buildTransitive/DotKtX.AndroidX.Compose.Compiler.targets" Pack="true" PackagePath="buildTransitive/" />
     <None Include="../../LICENSE.txt" Pack="true" PackagePath="/" />
     <None Include="../../THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="/" />

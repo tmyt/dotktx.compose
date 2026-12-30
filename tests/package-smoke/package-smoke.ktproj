@@ -13,4 +13,14 @@
     <KotlinCompile Include="../compose-smoke/Main.kt" />
     <PackageReference Include="DotKtX.AndroidX.Compose.Runtime" Version="[$(DotKtXComposeVersion)]" />
   </ItemGroup>
+  <!-- Only evaluated by the package test's input query, not by its compile/run. -->
+  <ItemGroup Condition="'$(TestAbsoluteStabilityConfig)' != ''">
+    <DotKtCompilerPluginOption Include="Androidx.compose.compiler.plugins.kotlin:stabilityConfigurationPath" Value="not a Compose input" />
+    <DotKtCompilerPluginOption Include="androidx.compose.compiler.plugins.kotlin:stabilityConfigurationPath" Value="../../artifacts/verification/relative stability;rules.conf" />
+    <DotKtCompilerPluginOption Include="androidx.compose.compiler.plugins.kotlin:stabilityConfigurationPath" Value="../../artifacts/verification/relative Stability;rules.conf" />
+    <DotKtCompilerPluginOption Include="androidx.compose.compiler.plugins.kotlin:stabilityConfigurationPath" Value="$(TestAbsoluteStabilityConfig)" />
+    <DotKtCompilerPluginOption Include="androidx.compose.compiler.plugins.kotlin:stabilityConfigurationPath" Value="" />
+    <DotKtCompilerPluginOption Include="androidx.compose.compiler.plugins.kotlin:reportsDestination" Value="reports output" />
+    <DotKtCompilerPluginOption Include="androidx.compose.compiler.plugins.kotlin:metricsDestination" Value="metrics output" />
+  </ItemGroup>
 </Project>

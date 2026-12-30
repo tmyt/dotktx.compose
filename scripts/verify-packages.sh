@@ -23,6 +23,7 @@ if [[ "$(grep -E '(^|/)DotKtX\.Compose\.HotReload\.dll$' <<<"$runtime_assets")" 
   exit 1
 fi
 CACHE="$(mktemp -d "${TMPDIR:-/tmp}/dotktx-compose-packages.XXXXXX")"
+CACHE="$(cd "$CACHE" && pwd -P)"
 trap 'rm -rf "${CACHE:?}"' EXIT
 mkdir -p "$CACHE/fallback" "$CACHE/packages"
 GLOBAL_PACKAGES="$(DOTNET_CLI_UI_LANGUAGE=en dotnet nuget locals global-packages --list | sed -n 's/^global-packages: //p')"
@@ -54,6 +55,24 @@ jq -e '.Items | .DotKtHotReloadAdapter as [$hook] |
   any(.KotlinCompile[]; .FullPath == $hook.OrderedEditSource) and
   any(.DotKtHotReloadPluginOption[]; .Value == "-OptimizeNonSkippingGroups")' "$CACHE/adapter.json" >/dev/null
 test -f "$(jq -er '.Items.DotKtHotReloadAdapter[0].FullPath' "$CACHE/adapter.json")"
+# A stability rule file is an input, not just a string in the compiler response.
+# Exercise repeated options, including case-only siblings with a literal semicolon.
+relative_config="$REPO/artifacts/verification/relative stability;rules.conf"
+case_sibling_config="$REPO/artifacts/verification/relative Stability;rules.conf"
+absolute_config="$CACHE/absolute stability.conf"
+touch "$relative_config" "$case_sibling_config" "$absolute_config"
+dotnet msbuild "$project" -nologo -v:q -p:Configuration=Release -p:TargetFramework=net10.0 \
+  "-p:TestAbsoluteStabilityConfig=$absolute_config" -t:DotKtComputeCompileOptions \
+  -getItem:CustomAdditionalCompileInputs > "$CACHE/inputs.json"
+if ! jq -e --arg relative "$relative_config" --arg sibling "$case_sibling_config" --arg absolute "$absolute_config" '
+  [.Items.CustomAdditionalCompileInputs[].FullPath] |
+    index($relative) != null and index($sibling) != null and index($absolute) != null and
+    all(.[]; test("/(relative [sS]tability|rules\\.conf|reports output|metrics output|not a Compose input)$") | not)
+' "$CACHE/inputs.json" >/dev/null; then
+  echo 'Compose Compiler did not register exactly the stability paths from its compiler options.' >&2
+  jq '.Items.CustomAdditionalCompileInputs' "$CACHE/inputs.json" >&2
+  exit 1
+fi
 for framework in net8.0 net10.0; do
   actual="$REPO/artifacts/verification/package-smoke-$framework.actual.txt"
   dotnet run --project "$project" --configuration Release --framework $framework --no-build --no-restore -p:UseAppHost=false >"$actual" 2>&1 || { tail -n 20 "$actual"; exit 1; }

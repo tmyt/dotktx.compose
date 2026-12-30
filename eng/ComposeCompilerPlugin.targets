@@ -1,4 +1,5 @@
 <Project>
+  <Import Project="$(MSBuildThisFileDirectory)ComposeCompilerInputs.targets" />
   <!-- The Compose compiler is the upstream Kotlin JVM plugin JAR, executed inside kotc.
        It must match the Kotlin compiler embedded in DotKt.Toolchain ($(DotKtKotlinVersion)). -->
   <PropertyGroup>

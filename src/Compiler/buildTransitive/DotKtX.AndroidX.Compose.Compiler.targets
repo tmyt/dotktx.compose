@@ -1,4 +1,5 @@
 <Project>
+  <Import Project="$(MSBuildThisFileDirectory)../tools/ComposeCompilerInputs.targets" />
   <!-- Registers the Compose compiler plugin shipped in this package with kotc. -->
   <PropertyGroup>
     <_DotKtXComposeCompilerDir>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../tools/'))</_DotKtXComposeCompilerDir>
