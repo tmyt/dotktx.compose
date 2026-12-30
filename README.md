@@ -41,6 +41,26 @@ Add the runtime from NuGet.org to a DotKt SDK **0.9.44** project:
 </ItemGroup>
 ```
 
+## Hot Reload
+
+With a matching DotKt SDK that supports `DotKtHotReloadAdapter`, run
+`dotnet watch` on a .NET 10 Debug app. The Runtime package registers its
+development hook automatically. No separate adapter package, build step,
+or startup-hook setting is needed. The hook is not an app dependency.
+
+The UI host owns each live Recomposer and its dispatcher. Before composing,
+it can read `DotKt.Watch.Compose.Attach` from `AppContext` as a
+`Func<Recomposer, Action<Action>, IDisposable>`, register that Recomposer
+with its UI-thread enqueue callback, and dispose the returned registration
+at shutdown. A missing callback means the host should run normally. Look
+for `watch: Compose recomposer registered.` during a development launch.
+The adapter requests recomposition; it does not create windows or run the UI loop.
+
+The package builds the hook against its own Runtime at pack time. Its
+`buildTransitive` target selects the matching compiler plugin, configures
+watch-only options and supplies the Kotlin group and optional keyed-region
+contracts. The compiler owns edit safety, not the recomposition policy.
+
 ## Status
 
 | Step | State |

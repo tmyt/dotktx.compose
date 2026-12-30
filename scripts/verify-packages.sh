@@ -5,6 +5,23 @@
 set -euo pipefail
 REPO="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
 cd "$REPO"
+runtime_packages=("$REPO"/artifacts/packages/DotKtX.AndroidX.Compose.Runtime.[0-9]*.nupkg)
+if (( ${#runtime_packages[@]} != 1 )) || [[ ! -f "${runtime_packages[0]}" ]]; then
+  echo 'Expected exactly one Compose Runtime package.' >&2
+  exit 1
+fi
+runtime_assets="$(unzip -Z1 "${runtime_packages[0]}")"
+hook='tools/hotreload/DotKtX.Compose.HotReload.dll'
+for asset in "$hook" tools/hotreload/KeyedEditRegion.kt.in buildTransitive/DotKtX.AndroidX.Compose.Runtime.targets; do
+  if ! grep -Fxq "$asset" <<<"$runtime_assets"; then
+    echo "Compose Runtime package is missing $asset." >&2
+    exit 1
+  fi
+done
+if [[ "$(grep -E '(^|/)DotKtX\.Compose\.HotReload\.dll$' <<<"$runtime_assets")" != "$hook" ]]; then
+  echo 'The Compose Hot Reload hook must be present only in tools/hotreload.' >&2
+  exit 1
+fi
 CACHE="$(mktemp -d "${TMPDIR:-/tmp}/dotktx-compose-packages.XXXXXX")"
 trap 'rm -rf "${CACHE:?}"' EXIT
 mkdir -p "$CACHE/fallback" "$CACHE/packages"

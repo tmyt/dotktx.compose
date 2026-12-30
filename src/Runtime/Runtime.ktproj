@@ -8,6 +8,7 @@
     <Authors>yutaka,The Android Open Source Project,JetBrains</Authors>
     <Description>CLR port of androidx.compose.runtime (compose-multiplatform-core 1.11.1) for DotKt.</Description>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <BuildProjectReferences Condition="'$(NoBuild)' == 'true'">false</BuildProjectReferences>
     <DotKtKotcOptions>-Xexpect-actual-classes -opt-in=kotlin.contracts.ExperimentalContracts -opt-in=kotlin.ExperimentalMultiplatform</DotKtKotcOptions>
   </PropertyGroup>
 
@@ -28,5 +29,30 @@
     <PackageReference Include="DotKtX.AtomicFU" Version="$(DotKtXAtomicFUVersion)" />
     <None Include="../../LICENSE.txt" Pack="true" PackagePath="/" />
     <None Include="../../THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="/" />
+    <None Update="buildTransitive/DotKtX.AndroidX.Compose.Runtime.targets" Pack="true" PackagePath="buildTransitive/DotKtX.AndroidX.Compose.Runtime.targets" />
+    <None Update="HotReload/KeyedEditRegion.kt.in" Pack="true" PackagePath="tools/hotreload/KeyedEditRegion.kt.in" />
   </ItemGroup>
+
+  <Target Name="DotKtXPackComposeHotReload" BeforeTargets="_GetPackageFiles" DependsOnTargets="ResolveReferences">
+    <Error Condition="!Exists('$(TargetPath)')" Text="Build $(PackageId) before packing its Hot Reload adapter." />
+    <PropertyGroup>
+      <_DotKtXHotReloadReferencesFile>$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'hotreload.references'))</_DotKtXHotReloadReferencesFile>
+    </PropertyGroup>
+    <!-- Use this build's Runtime and resolved dependencies, not an independently restored Runtime package. -->
+    <ItemGroup>
+      <_DotKtXHotReloadReference Include="$(TargetPath);@(ReferenceCopyLocalPaths->WithMetadataValue('Extension', '.dll')->'%(FullPath)')" />
+      <_DotKtXHotReloadProject Include="HotReload/HotReload.csproj"
+          AdditionalProperties="ComposeHotReloadReferencesFile=$(_DotKtXHotReloadReferencesFile)"
+          UndefineProperties="TargetFramework;TargetFrameworks;RuntimeIdentifier;RuntimeIdentifiers;SelfContained;NoBuild" />
+    </ItemGroup>
+    <WriteLinesToFile File="$(_DotKtXHotReloadReferencesFile)" Lines="@(_DotKtXHotReloadReference)"
+                      Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <MSBuild Projects="@(_DotKtXHotReloadProject)" Targets="Restore" />
+    <MSBuild Projects="@(_DotKtXHotReloadProject)" Targets="Build">
+      <Output TaskParameter="TargetOutputs" ItemName="_DotKtXHotReloadAssembly" />
+    </MSBuild>
+    <ItemGroup>
+      <None Include="@(_DotKtXHotReloadAssembly)" Pack="true" PackagePath="tools/hotreload/" />
+    </ItemGroup>
+  </Target>
 </Project>
