@@ -24,13 +24,16 @@ Use an unpublished package version and push the matching tag:
   the compiler package attached to the matching GitHub Release. Publish the
   compiler tag first.
 
-Both tag types rebuild and test all five packages, but neither publishes the
-other tag's package set. For manual dispatch, select a release tag, not a
-branch. Pull requests verify and pack without publishing. The release workflow attaches the original packages to GitHub after NuGet.org accepts them.
+Each tag packs only the packages it publishes. Pull requests build and test
+all five together without publishing. For manual dispatch, select a release
+tag, not a branch. The release workflow attaches the original packages to
+GitHub after NuGet.org accepts them.
 
 ## Release order and retries
 
-Release DotKt, AtomicFU and Coroutines before the compiler and runtime. Release Compose UI after the runtime. The release workflow uses pinned GitHub assets for PRs and tags without waiting for NuGet indexing.
+The compiler plugin can ship independently. Runtime builds use the pinned
+GitHub releases of DotKt, AtomicFU and Coroutines without waiting for NuGet
+indexing. Release Compose UI after the runtime.
 
 After a partial upload, use **Re-run failed jobs** on the original run. Do not dispatch again or
 rebuild: the publish job must reuse the original `unsigned-nupkgs` artifact.
