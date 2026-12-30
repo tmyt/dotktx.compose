@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>DotKtX.Compose.HotReload</AssemblyName>
+    <Nullable>enable</Nullable>
+    <!-- The runtime dependencies may themselves target earlier .NET versions. -->
+    <NoWarn>$(NoWarn);1701;1702</NoWarn>
+  </PropertyGroup>
+
+  <Target Name="ReadComposeHotReloadReferences" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="'$(ComposeHotReloadReferencesFile)' == ''"
+           Text="Build this adapter through the Compose Runtime pack target." />
+    <ReadLinesFromFile File="$(ComposeHotReloadReferencesFile)">
+      <Output TaskParameter="Lines" ItemName="_ComposeHotReloadReference" />
+    </ReadLinesFromFile>
+    <ItemGroup>
+      <Reference Include="@(_ComposeHotReloadReference)" Private="false" />
+    </ItemGroup>
+  </Target>
+</Project>

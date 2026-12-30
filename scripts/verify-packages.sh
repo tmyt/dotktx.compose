@@ -5,6 +5,23 @@
 set -euo pipefail
 REPO="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
 cd "$REPO"
+runtime_packages=("$REPO"/artifacts/packages/DotKtX.AndroidX.Compose.Runtime.[0-9]*.nupkg)
+if (( ${#runtime_packages[@]} != 1 )) || [[ ! -f "${runtime_packages[0]}" ]]; then
+  echo 'Expected exactly one Compose Runtime package.' >&2
+  exit 1
+fi
+runtime_assets="$(unzip -Z1 "${runtime_packages[0]}")"
+hook='tools/hotreload/DotKtX.Compose.HotReload.dll'
+for asset in "$hook" tools/hotreload/KeyedEditRegion.kt.in buildTransitive/DotKtX.AndroidX.Compose.Runtime.targets; do
+  if ! grep -Fxq "$asset" <<<"$runtime_assets"; then
+    echo "Compose Runtime package is missing $asset." >&2
+    exit 1
+  fi
+done
+if [[ "$(grep -E '(^|/)DotKtX\.Compose\.HotReload\.dll$' <<<"$runtime_assets")" != "$hook" ]]; then
+  echo 'The Compose Hot Reload hook must be present only in tools/hotreload.' >&2
+  exit 1
+fi
 CACHE="$(mktemp -d "${TMPDIR:-/tmp}/dotktx-compose-packages.XXXXXX")"
 trap 'rm -rf "${CACHE:?}"' EXIT
 mkdir -p "$CACHE/fallback" "$CACHE/packages"
@@ -23,6 +40,20 @@ log="$REPO/artifacts/verification/package-smoke.build.log"
 if ! dotnet build "$project" --configuration Release --nologo -t:Rebuild >"$log" 2>&1; then
   grep -E "error|warning NU" "$log" | sort -u | head -40; echo "FAILED (full log: $log)"; exit 1
 fi
+# Exercise the restored provider directly, including when the bootstrap SDK
+# predates automatic collection. Live edits are covered by DotKt's paired probe.
+cp "$project" "$CACHE/caller.kt"
+dotnet msbuild "$project" -nologo -v:q -p:TargetFramework=net10.0 -p:DotKtComposeKeyedRegions=true \
+  "-p:DotKtComposeKeyedRegionSource=$CACHE/caller.kt" \
+  '-t:DotKtXMaterializeComposeKeyedRegion;DotKtXRegisterComposeHotReloadAdapter' \
+  -getItem:DotKtHotReloadAdapter,DotKtCompilerPlugin,KotlinCompile,DotKtHotReloadPluginOption > "$CACHE/adapter.json"
+cmp "$project" "$CACHE/caller.kt"
+jq -e '.Items | .DotKtHotReloadAdapter as [$hook] |
+  (.DotKtHotReloadAdapter | length) == 1 and ($hook.UnsupportedReason // "") == "" and
+  .DotKtCompilerPlugin[0].FullPath == $hook.CompilerPlugin and $hook.DebuggerNotifications == "true" and
+  any(.KotlinCompile[]; .FullPath == $hook.OrderedEditSource) and
+  any(.DotKtHotReloadPluginOption[]; .Value == "-OptimizeNonSkippingGroups")' "$CACHE/adapter.json" >/dev/null
+test -f "$(jq -er '.Items.DotKtHotReloadAdapter[0].FullPath' "$CACHE/adapter.json")"
 for framework in net8.0 net10.0; do
   actual="$REPO/artifacts/verification/package-smoke-$framework.actual.txt"
   dotnet run --project "$project" --configuration Release --framework $framework --no-build --no-restore -p:UseAppHost=false >"$actual" 2>&1 || { tail -n 20 "$actual"; exit 1; }

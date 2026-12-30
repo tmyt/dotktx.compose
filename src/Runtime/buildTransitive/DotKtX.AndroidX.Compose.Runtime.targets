@@ -1,0 +1,68 @@
+<Project>
+  <PropertyGroup>
+    <_DotKtXComposeHotReloadDirectory>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', 'tools', 'hotreload'))</_DotKtXComposeHotReloadDirectory>
+  </PropertyGroup>
+
+  <!-- The opt-in also applies to ordinary builds and does not require the startup hook. -->
+  <Target Name="DotKtXMaterializeComposeKeyedRegion" BeforeTargets="DotKtComputeCompileOptions"
+          Condition="'$(DotKtComposeKeyedRegions)' == 'true' and ('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe')">
+    <Copy SourceFiles="$(_DotKtXComposeHotReloadDirectory)KeyedEditRegion.kt.in"
+          DestinationFiles="$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'dotkt-compose', 'KeyedEditRegion.kt'))"
+          SkipUnchangedFiles="true">
+      <Output TaskParameter="CopiedFiles" ItemName="_DotKtXComposeKeyedSource" />
+    </Copy>
+    <ItemGroup>
+      <KotlinCompile Include="@(_DotKtXComposeKeyedSource)" />
+      <DotKtCompilationPlanInput Include="$(MSBuildThisFileFullPath);$(_DotKtXComposeHotReloadDirectory)KeyedEditRegion.kt.in" />
+      <FileWrites Include="@(_DotKtXComposeKeyedSource)" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="DotKtXRegisterComposeHotReloadAdapter" BeforeTargets="DotKtCollectHotReloadAdapters"
+          Condition="'$(DotKtWatchAdapterTargets)' == ''">
+    <PropertyGroup>
+      <_DotKtXComposeHotReloadCompilerPlugin Condition="'@(_DotKtXComposeCompilerPlugin->Count())' == '1'">@(_DotKtXComposeCompilerPlugin->'%(FullPath)')</_DotKtXComposeHotReloadCompilerPlugin>
+      <_DotKtXComposeHotReloadUnsupported Condition="'$(_DotKtXComposeHotReloadCompilerPlugin)' == ''">Compose Hot Reload requires exactly one compiler plugin JAR registered by the DotKtX.AndroidX.Compose.Compiler package.</_DotKtXComposeHotReloadUnsupported>
+      <_DotKtXComposeHotReloadOrderedSource>@(_DotKtXComposeKeyedSource->'%(FullPath)')</_DotKtXComposeHotReloadOrderedSource>
+    </PropertyGroup>
+    <GetFileHash Files="$(_DotKtXComposeHotReloadDirectory)KeyedEditRegion.kt.in"
+                 Condition="'$(_DotKtXComposeHotReloadOrderedSource)' != ''">
+      <Output TaskParameter="Hash" PropertyName="_DotKtXComposeRegionExpectedHash" />
+    </GetFileHash>
+    <GetFileHash Files="$(_DotKtXComposeHotReloadOrderedSource)" Condition="Exists('$(_DotKtXComposeHotReloadOrderedSource)')">
+      <Output TaskParameter="Hash" PropertyName="_DotKtXComposeRegionSelectedHash" />
+    </GetFileHash>
+    <PropertyGroup Condition="'$(_DotKtXComposeHotReloadOrderedSource)' != '' and '$(_DotKtXComposeRegionSelectedHash)' != '$(_DotKtXComposeRegionExpectedHash)'">
+      <_DotKtXComposeHotReloadUnsupported>The generated keyed region source must match the Compose Hot Reload adapter's Kotlin contract.</_DotKtXComposeHotReloadUnsupported>
+    </PropertyGroup>
+    <ItemGroup>
+      <DotKtHotReloadAdapter Include="$(_DotKtXComposeHotReloadDirectory)DotKtX.Compose.HotReload.dll">
+        <CompilerPlugin>$(_DotKtXComposeHotReloadCompilerPlugin)</CompilerPlugin>
+        <UnsupportedReason>$(_DotKtXComposeHotReloadUnsupported)</UnsupportedReason>
+        <DebuggerNotifications>true</DebuggerNotifications>
+        <ScopeAnnotation>androidx.compose.runtime.Composable</ScopeAnnotation>
+        <ExcludeAnnotations>androidx.compose.runtime.ExplicitGroupsComposable;androidx.compose.runtime.ReadOnlyComposable</ExcludeAnnotations>
+        <GroupReceiver>androidx.compose.runtime.currentComposer</GroupReceiver>
+        <GroupOwner>androidx.compose.runtime.Composer</GroupOwner>
+        <BeginGroup>startReplaceGroup</BeginGroup>
+        <EndGroup>endReplaceGroup</EndGroup>
+        <OrderedEditSource>$(_DotKtXComposeHotReloadOrderedSource)</OrderedEditSource>
+        <RegionFunction Condition="'$(_DotKtXComposeHotReloadOrderedSource)' != ''">dotkt.compose.KeyedEditRegion</RegionFunction>
+        <ItemFunction Condition="'$(_DotKtXComposeHotReloadOrderedSource)' != ''">dotkt.compose.KeyedChildren.item</ItemFunction>
+      </DotKtHotReloadAdapter>
+      <DotKtCompilationPlanInput Include="$(MSBuildThisFileFullPath);$(_DotKtXComposeHotReloadDirectory)KeyedEditRegion.kt.in" />
+    </ItemGroup>
+    <ItemGroup Condition="'$(_DotKtXComposeHotReloadUnsupported)' == ''">
+      <_DotKtXComposeWatchOption Include="@(DotKtHotReloadPluginOption)"
+          Condition="'%(DotKtHotReloadPluginOption.Identity)' != 'androidx.compose.compiler.plugins.kotlin:traceMarkersEnabled' and
+                     '%(DotKtHotReloadPluginOption.Identity)' != 'androidx.compose.compiler.plugins.kotlin:nonSkippingGroupOptimization' and
+                     !('%(DotKtHotReloadPluginOption.Identity)' == 'androidx.compose.compiler.plugins.kotlin:featureFlag' and
+                       $([System.Text.RegularExpressions.Regex]::IsMatch('%(DotKtHotReloadPluginOption.Value)', '(?i)^[+-]?\s*OptimizeNonSkippingGroups\s*$')))" />
+      <!-- Keep compiler-generated lambda caches in their own replace groups. -->
+      <_DotKtXComposeWatchOption Include="androidx.compose.compiler.plugins.kotlin:featureFlag" Value="-OptimizeNonSkippingGroups" />
+      <_DotKtXComposeWatchOption Include="androidx.compose.compiler.plugins.kotlin:traceMarkersEnabled" Value="false" />
+      <DotKtHotReloadPluginOption Remove="@(DotKtHotReloadPluginOption)" />
+      <DotKtHotReloadPluginOption Include="@(_DotKtXComposeWatchOption)" />
+    </ItemGroup>
+  </Target>
+</Project>

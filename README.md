@@ -41,6 +41,36 @@ Add the runtime from NuGet.org to a DotKt SDK **0.9.44** project:
 </ItemGroup>
 ```
 
+## Hot Reload
+
+With a matching DotKt SDK that supports `DotKtHotReloadAdapter`, run
+`dotnet watch` on a .NET 10 Debug app. The Runtime package registers its
+development hook automatically. No separate adapter package, build step,
+or startup-hook setting is needed. The hook is not an app dependency.
+
+The UI host owns each live Recomposer and its dispatcher. Before composing,
+it can read `DotKt.Watch.Compose.Attach` from `AppContext` as a
+`Func<Recomposer, Action<Action>, IDisposable>`, register that Recomposer
+with its UI-thread enqueue callback, and dispose the returned registration
+at shutdown. A missing callback means the host should run normally. Look
+for `watch: Compose recomposer registered.` during a development launch.
+Registration uses the single Compose tooling observer slot. Do not attach
+another composition observer on the same compositions during a session:
+the last observer replaces the previous one.
+Register only once per Recomposer. The dispatcher must enqueue work for a
+later UI turn, never run it inline, and throw if it cannot queue the work.
+The adapter requests recomposition; it does not create windows or run the UI loop.
+
+Most layouts need no special API. For explicit stable child keys, set
+`<DotKtComposeKeyedRegions>true</DotKtComposeKeyedRegions>` in the executable
+project. It includes the `dotkt.compose.KeyedEditRegion` and `KeyedChild`
+helpers in all configurations of that app, not in referenced libraries.
+
+The package builds the hook against its own Runtime at pack time. Its
+`buildTransitive` target selects the matching compiler plugin, configures
+watch-only options and supplies the Kotlin group and optional keyed-region
+contracts. The compiler owns edit safety, not the recomposition policy.
+
 ## Status
 
 | Step | State |
