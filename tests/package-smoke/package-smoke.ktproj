@@ -12,5 +12,9 @@
   <ItemGroup>
     <KotlinCompile Include="../compose-smoke/Main.kt" />
     <PackageReference Include="DotKtX.AndroidX.Compose.Runtime" Version="[$(DotKtXComposeVersion)]" />
+    <DotKtCompilerPluginOption Include="androidx.compose.compiler.plugins.kotlin:stabilityConfigurationPath"
+        Value="$(TestRelativeStabilityConfig)" Condition="'$(TestRelativeStabilityConfig)' != ''" />
+    <DotKtCompilerPluginOption Include="androidx.compose.compiler.plugins.kotlin:stabilityConfigurationPath"
+        Value="$(TestAbsoluteStabilityConfig)" Condition="'$(TestAbsoluteStabilityConfig)' != ''" />
   </ItemGroup>
 </Project>

@@ -54,6 +54,18 @@ jq -e '.Items | .DotKtHotReloadAdapter as [$hook] |
   any(.KotlinCompile[]; .FullPath == $hook.OrderedEditSource) and
   any(.DotKtHotReloadPluginOption[]; .Value == "-OptimizeNonSkippingGroups")' "$CACHE/adapter.json" >/dev/null
 test -f "$(jq -er '.Items.DotKtHotReloadAdapter[0].FullPath' "$CACHE/adapter.json")"
+# A stability rule file is an input, not just a string in the compiler response.
+# Exercise package-side resolution of both repeated path options through the SDK target.
+relative_config="../../artifacts/verification/relative stability.conf"
+absolute_config="$CACHE/absolute stability.conf"
+touch "$REPO/artifacts/verification/relative stability.conf" "$absolute_config"
+dotnet msbuild "$project" -nologo -v:q -p:Configuration=Release -p:TargetFramework=net10.0 \
+  "-p:TestRelativeStabilityConfig=$relative_config" \
+  "-p:TestAbsoluteStabilityConfig=$absolute_config" -t:DotKtComputeCompileOptions \
+  -getItem:CustomAdditionalCompileInputs > "$CACHE/inputs.json"
+jq -e --arg relative "$REPO/artifacts/verification/relative stability.conf" --arg absolute "$absolute_config" '
+  [.Items.CustomAdditionalCompileInputs[].FullPath] | index($relative) != null and index($absolute) != null
+' "$CACHE/inputs.json" >/dev/null
 for framework in net8.0 net10.0; do
   actual="$REPO/artifacts/verification/package-smoke-$framework.actual.txt"
   dotnet run --project "$project" --configuration Release --framework $framework --no-build --no-restore -p:UseAppHost=false >"$actual" 2>&1 || { tail -n 20 "$actual"; exit 1; }

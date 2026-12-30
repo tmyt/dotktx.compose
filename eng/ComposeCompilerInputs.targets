@@ -1,0 +1,12 @@
+<Project>
+  <!-- Compose reads these files while building its stability rules. Keep both
+       the ordinary Kotlin compile and its exported input plan aware of them. -->
+  <Target Name="DotKtXCollectComposeCompilerInputs" BeforeTargets="DotKtComputeCompileOptions">
+    <ItemGroup>
+      <_DotKtXComposeStabilityOption Include="@(DotKtCompilerPluginOption)"
+          Condition="'%(DotKtCompilerPluginOption.Identity)' == 'androidx.compose.compiler.plugins.kotlin:stabilityConfigurationPath'" />
+      <CustomAdditionalCompileInputs Include="%(_DotKtXComposeStabilityOption.Value)"
+          Condition="'%(_DotKtXComposeStabilityOption.Value)' != ''" />
+    </ItemGroup>
+  </Target>
+</Project>
