@@ -9,6 +9,12 @@ on:
 permissions:
   contents: read
 
+env:
+  COMPILER_ID: DotKtX.AndroidX.Compose.Compiler
+  RUNTIME_IDS: >-
+    DotKtX.AndroidX.Annotation DotKtX.AndroidX.Collection
+    DotKtX.AndroidX.Compose.Runtime.Annotation DotKtX.AndroidX.Compose.Runtime
+
 jobs:
   pack:
     if: >-
@@ -29,74 +35,56 @@ jobs:
           dotnet-version: |
             8.0.x
             10.0.x
+      # Compiler.proj packs the upstream plugin JAR. It needs neither
+      # the Kotlin toolchain nor a build of the runtime libraries.
+      - name: Pack the compiler
+        if: startsWith(github.ref, 'refs/tags/compiler-v')
+        run: dotnet pack src/Compiler/Compiler.proj --configuration Release -o artifacts/packages
       - uses: actions/setup-java@v4
+        if: "!startsWith(github.ref, 'refs/tags/compiler-v')"
         with:
           distribution: temurin
           java-version: '21'
-      - name: Verify
-        run: bash scripts/verify.sh
-      - name: Pack
-        run: bash scripts/pack.sh
-      - name: Check package outputs
-        shell: bash
+      - name: Use the pinned GitHub release packages
+        if: "!startsWith(github.ref, 'refs/tags/compiler-v')"
+        uses: tmyt/dotkt/.github/actions/release-feed@f40af51e693ae1c08f2accf10c1eeb66ccda0987
+      - name: Verify and pack the runtime
+        if: "!startsWith(github.ref, 'refs/tags/compiler-v')"
+        run: |
+          bash scripts/verify.sh
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            bash scripts/pack.sh --no-build
+          else
+            bash scripts/pack.sh --runtime-only --no-build
+          fi
+      - name: Check package IDs on PRs
+        if: github.event_name == 'pull_request'
         run: |
           shopt -s nullglob
+          expected=("$COMPILER_ID" $RUNTIME_IDS)
           packages=(artifacts/packages/*.nupkg)
-          expected=(
-            DotKtX.AndroidX.Annotation
-            DotKtX.AndroidX.Collection
-            DotKtX.AndroidX.Compose.Runtime.Annotation
-            DotKtX.AndroidX.Compose.Runtime
-            DotKtX.AndroidX.Compose.Compiler
-          )
-          if (( ${#packages[@]} != ${#expected[@]} )); then
-            echo 'Expected exactly five NuGet packages.' >&2
-            exit 1
-          fi
-          for package in "${expected[@]}"; do
-            matches=(artifacts/packages/"$package".[0-9]*.nupkg)
-            if (( ${#matches[@]} != 1 )); then
-              echo "Expected exactly one package for $package." >&2
-              exit 1
-            fi
+          test "${#packages[@]}" -eq "${#expected[@]}"
+          for id in "${expected[@]}"; do
+            matches=(artifacts/packages/"$id".[0-9]*.nupkg)
+            test "${#matches[@]}" -eq 1 || { echo "Missing or duplicate package: $id"; exit 1; }
           done
-      - name: Use the published compiler in the runtime package smoke test
-        if: github.event_name != 'pull_request' && startsWith(github.ref, 'refs/tags/v')
-        shell: bash
-        run: |
-          # The smoke project restores all AndroidX packages from this local feed.
-          # Only the four runtime packages are uploaded on this tag.
-          compiler=(artifacts/packages/DotKtX.AndroidX.Compose.Compiler.[0-9]*.nupkg)
-          version=${compiler[0]#artifacts/packages/DotKtX.AndroidX.Compose.Compiler.}
-          version=${version%.nupkg}
-          id=dotktx.androidx.compose.compiler
-          if ! curl --fail --silent --show-error --location --max-time 180 --retry 3 \
-            --output "${compiler[0]}" "https://api.nuget.org/v3-flatcontainer/$id/${version,,}/$id.${version,,}.nupkg"; then
-            echo "Publish $id $version to NuGet.org before the runtime release." >&2
-            exit 1
-          fi
-      - name: Verify packed packages
-        run: bash scripts/verify-packages.sh
       - uses: actions/upload-artifact@v4
-        if: github.event_name == 'pull_request'
         with:
           name: unsigned-nupkgs
           path: artifacts/packages/*.nupkg
+          compression-level: 0
           if-no-files-found: error
-      - uses: actions/upload-artifact@v4
-        if: github.event_name != 'pull_request' && startsWith(github.ref, 'refs/tags/compiler-v')
-        with:
-          name: unsigned-nupkgs
-          path: artifacts/packages/DotKtX.AndroidX.Compose.Compiler.*.nupkg
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v4
-        if: github.event_name != 'pull_request' && startsWith(github.ref, 'refs/tags/v')
-        with:
-          name: unsigned-nupkgs
-          path: |
-            artifacts/packages/*.nupkg
-            !artifacts/packages/DotKtX.AndroidX.Compose.Compiler.*.nupkg
-          if-no-files-found: error
+      - name: Use the released compiler for the runtime package smoke test
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(dotnet msbuild src/Compiler/Compiler.proj -nologo -getProperty:Version)
+          gh release download "compiler-v$version" --pattern "$COMPILER_ID.$version.nupkg" \
+            --dir artifacts/packages
+      - name: Verify packed packages
+        if: "!startsWith(github.ref, 'refs/tags/compiler-v')"
+        run: bash scripts/verify-packages.sh
 
   publish:
     if: >-
@@ -117,17 +105,21 @@ jobs:
           dotnet-version: 10.0.x
       - name: Publish compiler package
         if: startsWith(github.ref, 'refs/tags/compiler-v')
-        uses: tmyt/dotkt/.github/actions/publish-nuget@4cbf18232031ed37241460509e3b90165176fcf7
+        uses: tmyt/dotkt/.github/actions/publish-nuget@f40af51e693ae1c08f2accf10c1eeb66ccda0987
         with:
           nuget-user: ${{ vars.NUGET_USER }}
-          packages: DotKtX.AndroidX.Compose.Compiler
+          packages: ${{ env.COMPILER_ID }}
           tag-prefix: compiler-v
       - name: Publish runtime packages
         if: startsWith(github.ref, 'refs/tags/v')
-        uses: tmyt/dotkt/.github/actions/publish-nuget@4cbf18232031ed37241460509e3b90165176fcf7
+        uses: tmyt/dotkt/.github/actions/publish-nuget@f40af51e693ae1c08f2accf10c1eeb66ccda0987
         with:
           nuget-user: ${{ vars.NUGET_USER }}
-          packages: >-
-            DotKtX.AndroidX.Annotation DotKtX.AndroidX.Collection
-            DotKtX.AndroidX.Compose.Runtime.Annotation DotKtX.AndroidX.Compose.Runtime
+          packages: ${{ env.RUNTIME_IDS }}
           tag-prefix: v
+
+  release:
+    needs: publish
+    permissions:
+      contents: write
+    uses: tmyt/dotkt/.github/workflows/release-assets.yml@f40af51e693ae1c08f2accf10c1eeb66ccda0987

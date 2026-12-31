@@ -3,6 +3,5 @@
 set -euo pipefail
 REPO="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
 cd "$REPO"
-for project in Annotation RuntimeAnnotation Collection Runtime; do
-  dotnet build "$REPO/src/$project/$project.ktproj" --configuration Release "$@"
-done
+# Runtime references all three libraries.
+exec dotnet build "$REPO/src/Runtime/Runtime.ktproj" --configuration Release "$@"
