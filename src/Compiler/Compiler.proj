@@ -7,7 +7,7 @@
     <IsPackable>true</IsPackable>
     <!-- Versioned with the plugin, which must match the Kotlin compiler embedded in DotKt.Toolchain.
          A change to the package alone (its targets) takes a fourth component: 2.5.0.1. -->
-    <Version>$(ComposeCompilerPluginVersion).1-rc2</Version>
+    <Version>$(ComposeCompilerPluginVersion).1</Version>
     <Authors>yutaka,JetBrains</Authors>
     <Description>The Kotlin Compose compiler plugin $(ComposeCompilerPluginVersion) for DotKt, registered for kotc through buildTransitive.</Description>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>

@@ -2,7 +2,7 @@
 
 A CLR port of the Compose runtime for DotKt, aiming to make DotKtX.UI a true Compose-based UI library.
 Sources come from `JetBrains/compose-multiplatform-core` tag **v1.11.1** (`73ac8497`), built with
-`DotKt.Sdk.Mpp` **0.9.44**. The stock Kotlin Compose compiler plugin
+`DotKt.Sdk.Mpp` **0.9.45**. The stock Kotlin Compose compiler plugin
 (`kotlin-compose-compiler-plugin-embeddable` **2.5.0**, matching DotKt.Toolchain's embedded compiler)
 runs inside kotc through `DotKtCompilerPlugin`.
 
@@ -33,11 +33,11 @@ no stable ABI).
 
 ## Install
 
-Add the runtime from NuGet.org to a DotKt SDK **0.9.44** project:
+Add the runtime from NuGet.org to a DotKt SDK **0.9.45** project:
 
 ```xml
 <ItemGroup>
-  <PackageReference Include="DotKtX.AndroidX.Compose.Runtime" Version="[0.1.9]" />
+  <PackageReference Include="DotKtX.AndroidX.Compose.Runtime" Version="[0.1.10]" />
 </ItemGroup>
 ```
 
