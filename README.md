@@ -27,9 +27,10 @@ package alone, such as its targets, takes a fourth version component (`2.5.0.1`)
 package depends on it, so referencing `DotKtX.AndroidX.Compose.Runtime` is enough to compile
 `@Composable` code.
 
-The libraries target `net8.0` and run on .NET 8 or newer. Every package depends on the exact
-`DotKt.Stdlib`, `DotKtX.Coroutines` and `DotKtX.AtomicFU` versions it was built with (DotKt 0.9.x has
-no stable ABI).
+The libraries target `net8.0` and run on .NET 8 or newer. Packages built from this source use a
+direct `DotKt.Stdlib` version floor where referenced; published versions and transitive dependencies may still
+impose exact pins. DotKt 0.9.x does not guarantee a stable ABI. `DotKtX.Coroutines` and
+`DotKtX.AtomicFU` remain pinned where referenced.
 
 ## Install
 
