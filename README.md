@@ -2,7 +2,7 @@
 
 A CLR port of the Compose runtime for DotKt, aiming to make DotKtX.UI a true Compose-based UI library.
 Sources come from `JetBrains/compose-multiplatform-core` tag **v1.11.1** (`73ac8497`), built with
-`DotKt.Sdk.Mpp` **0.9.45**. The stock Kotlin Compose compiler plugin
+`DotKt.Sdk.Mpp` **0.10.0**. The stock Kotlin Compose compiler plugin
 (`kotlin-compose-compiler-plugin-embeddable` **2.5.0**, matching DotKt.Toolchain's embedded compiler)
 runs inside kotc through `DotKtCompilerPlugin`.
 
@@ -27,18 +27,18 @@ package alone, such as its targets, takes a fourth version component (`2.5.0.1`)
 package depends on it, so referencing `DotKtX.AndroidX.Compose.Runtime` is enough to compile
 `@Composable` code.
 
-The libraries target `net8.0` and run on .NET 8 or newer. Packages built from this source use a
-direct `DotKt.Stdlib` version floor where referenced; published versions and transitive dependencies may still
-impose exact pins. DotKt 0.9.x does not guarantee a stable ABI. `DotKtX.Coroutines` and
-`DotKtX.AtomicFU` remain pinned where referenced.
+The libraries target `net8.0` and run on .NET 8 or newer. Starting with 0.1.11,
+the runtime graph requires `DotKt.Stdlib` 0.10.0 or newer. It need not be
+rebuilt for compatible SDK upgrades. The Compose compiler plugin must still
+match the embedded Kotlin compiler.
 
 ## Install
 
-Add the runtime from NuGet.org to a DotKt SDK **0.9.45** project:
+Add the runtime from NuGet.org to a compatible DotKt SDK project (0.10.0 or newer):
 
 ```xml
 <ItemGroup>
-  <PackageReference Include="DotKtX.AndroidX.Compose.Runtime" Version="[0.1.10]" />
+  <PackageReference Include="DotKtX.AndroidX.Compose.Runtime" Version="[0.1.11]" />
 </ItemGroup>
 ```
 
